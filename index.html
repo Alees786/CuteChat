@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fdf2f8;color:#3b2a45;height:100dvh;overflow:hidden}
+.scr{display:none;height:100dvh;flex-direction:column}
+.scr.on{display:flex}
+.center{align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#fde2f3,#e0e7ff)}
+.card{background:#fff;border-radius:28px;padding:32px 24px;width:100%;max-width:360px;box-shadow:0 12px 40px #a78bfa33}
+.card .big{font-size:56px}
+h1{font-size:22px;margin:8px 0 4px}
+p.sub{font-size:14px;color:#8b7a99;margin-bottom:18px}
+input{width:100%;border:2px solid #f0d9f7;border-radius:18px;padding:14px 16px;font-size:16px;outline:none;background:#fff;color:inherit}
+input:focus{border-color:#c084fc}
+input.pin{text-align:center;letter-spacing:12px;font-size:24px}
+button{border:0;border-radius:18px;padding:14px 18px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,#f472b6,#a78bfa);cursor:pointer}
+button:active{transform:scale(.97)}
+.card button{width:100%;margin-top:12px}
+.err{color:#e11d48;font-size:14px;min-height:20px;margin:10px 0}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(135deg,#f472b6,#a78bfa);color:#fff;display:flex;align-items:center;gap:10px}
+header b{font-size:17px}
+header small{display:block;opacity:.9;font-size:12px}
+header .x{background:#ffffff33;padding:8px 12px;border-radius:14px;font-size:13px}
+header #rlb{margin-left:auto}
+header #htitle{cursor:default;user-select:none}
+#tabs{display:none;background:#fff;border-bottom:1px solid #f3e1f7}
+.tb{flex:1;background:transparent;color:#8b7a99;border-radius:0;padding:10px;font-size:14px;border-bottom:3px solid transparent}
+.tb.on{color:#7c3aed;border-bottom-color:#a78bfa}
+#dot{display:none;width:8px;height:8px;background:#f43f5e;border-radius:50%;margin-left:6px;vertical-align:middle}
+#tbar{display:none;align-items:center;gap:8px;padding:8px 12px;background:#faf5ff;border-bottom:1px solid #f3e1f7}
+#tbar b{flex:1;font-size:15px}
+#tbar button{padding:6px 12px;font-size:13px;border-radius:12px;background:#ede9fe;color:#6d28d9}
+#list{flex:1;overflow-y:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:8px}
+.day{align-self:center;position:sticky;top:8px;z-index:2;margin:10px 0 2px;background:#ede9fe;color:#6d28d9;font-size:12px;font-weight:700;padding:5px 14px;border-radius:14px;box-shadow:0 2px 6px #a78bfa22}
+.hint{text-align:center;color:#8b7a99;font-size:13px;margin:30px 10px;white-space:pre-line}
+.conv{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 2px 8px #a78bfa22;cursor:pointer;margin-top:8px}
+.conv b{display:block;font-size:15px}
+.conv span{display:block;color:#8b7a99;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv.un b{color:#e11d48}
+.m{max-width:82%;align-self:flex-start}
+.m.me{align-self:flex-end}
+.m .n{font-size:11px;font-weight:700;margin:0 8px 2px}
+.m .n.tap{cursor:pointer}
+.b{background:#fff;padding:10px 14px;border-radius:20px 20px 20px 6px;box-shadow:0 2px 8px #a78bfa22;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.me .b{background:linear-gradient(135deg,#f9a8d4,#c4b5fd);border-radius:20px 20px 6px 20px}
+.b.d{font-style:italic;color:#a8a0b0;background:#f3eef6;box-shadow:none}
+.b span{display:block}
+.b img{display:block;max-width:100%;max-height:260px;border-radius:12px;cursor:pointer;margin:2px 0}
+.b img+span,.b .play+span,.b .doc+span,.b audio+span{margin-top:6px}
+.play{background:#ffffffaa;color:#6d28d9;padding:8px 14px;border-radius:14px;font-size:14px}
+.b audio{max-width:100%;height:40px}
+.doc{background:#ffffff99;padding:9px 12px;border-radius:12px;cursor:pointer;font-weight:600;font-size:14px;margin:2px 0}
+.q{background:#ffffff99;border-left:4px solid #a78bfa;border-radius:10px;padding:5px 9px;margin-bottom:6px;font-size:12px;cursor:pointer}
+.q b{display:block;color:#7c3aed}
+.q span{color:#6b5a7a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flash .b{outline:3px solid #c084fc}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin:4px 6px 0}
+.me .rx{justify-content:flex-end}
+.chip,.pick button{background:#fff;color:#3b2a45;padding:3px 9px;border-radius:14px;font-size:13px;font-weight:600;border:1px solid #f0d9f7}
+.chip.on{background:#f3e8ff;border-color:#c084fc}
+.pick{display:flex;gap:2px;background:#fff;border-radius:22px;padding:4px 6px;margin:6px 4px 0;box-shadow:0 4px 14px #a78bfa44;width:max-content}
+.me .pick{margin-left:auto}
+.pick button{font-size:20px;padding:4px 6px;border:0;background:transparent}
+.meta{font-size:10px;color:#a8a0b0;margin:2px 8px;display:flex;gap:10px;align-items:center}
+.me .meta{justify-content:flex-end}
+.meta a{cursor:pointer;color:#8b5cf6}
+#rb,#rec{display:none;align-items:center;gap:8px;padding:8px 14px;font-size:13px}
+#rb{background:#f3e8ff;color:#6b21a8}
+#rec{background:#ffe4e6;color:#be123c}
+#rb span,#rec span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rb button,#rec button{padding:2px 10px;border-radius:12px;background:transparent;color:inherit;font-size:16px}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f3e1f7;align-items:center}
+form button{padding:0;border-radius:50%;width:46px;height:46px;font-size:20px;flex:none}
+form button.ib{width:40px;height:40px;background:#f3e8ff;color:#7c3aed;font-size:18px}
+form input{border-radius:24px;min-width:0}
+#alist{flex:1;overflow-y:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #f3e1f7}
+.row{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px #a78bfa22;font-size:14px}
+.row.dim{opacity:.6}
+.row .info{font-size:12px;color:#8b7a99;margin-top:3px}
+.row .atext{margin-top:4px;word-break:break-word;white-space:pre-wrap}
+.tag{margin-left:8px;font-size:11px;padding:2px 8px;border-radius:10px;background:#dcfce7;color:#166534}
+.tag.red{background:#ffe4e6;color:#be123c}
+.sm{padding:6px 10px;font-size:12px;border-radius:12px;margin:8px 6px 0 0;background:#ede9fe;color:#6d28d9}
+.sm.red{background:#ffe4e6;color:#be123c}
+.rule{text-align:left;font-size:14px;margin:8px 0;padding-left:4px}
+#aq{margin:10px 12px}
+#rooms{display:none;gap:8px;padding:8px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid #f3e1f7;white-space:nowrap}
+.rc{flex:none;background:#f3e8ff;color:#6d28d9;padding:6px 14px;font-size:13px;border-radius:16px}
+.rc.on{background:linear-gradient(135deg,#f472b6,#a78bfa);color:#fff}
+.rd{color:#f43f5e;margin-left:5px;font-size:10px}
+#toast{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:50;background:#fff;color:#3b2a45;border-radius:16px;padding:12px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 28px #7c3aed55;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="pw" class="scr center"><div class="card"><div class="big">🔒</div><h1>Password</h1><p class="sub">Enter the password to continue</p>
+<input id="pwi" type="password" placeholder="Password"><button id="pwb">Continue</button><div class="err" id="pwe"></div></div></div>
+
+<div id="login" class="scr center"><div class="card"><div class="big" id="lbig">💬</div><h1>Welcome!</h1><p class="sub">Enter your mobile number to join. Nobody will see it.</p>
+<input id="mob" type="tel" inputmode="numeric" placeholder="Mobile number"><button id="lb">Enter</button><div class="err" id="le"></div></div></div>
+
+<div id="pin" class="scr center"><div class="card"><div class="big">🔐</div><h1 id="pt"></h1><p class="sub" id="ps"></p>
+<input id="p1" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+<input id="p2" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Repeat" autocomplete="off" style="margin-top:10px">
+<button id="pb">Continue</button><div class="err" id="pe"></div><a id="pback" style="font-size:13px;color:#8b7a99;cursor:pointer">← Back</a></div></div>
+
+<div id="rules" class="scr center"><div class="card"><div class="big">📜</div><h1>Chat rules</h1><p class="sub">Please read before chatting</p>
+<div id="rlist"></div><button id="rok">I agree</button></div></div>
+
+<div id="adminlogin" class="scr center"><div class="card"><div class="big">🛠️</div><h1>Admin</h1><p class="sub">Enter the admin password</p>
+<input id="ap" type="password" placeholder="Admin password"><button id="ab">Open</button><div class="err" id="ae"></div><a id="aback" style="font-size:13px;color:#8b7a99;cursor:pointer">← Back</a></div></div>
+
+<div id="admin" class="scr">
+<header><div style="font-size:26px">🛠️</div><div><b>Admin</b><small id="acount"></small></div><button class="x" id="aout" style="margin-left:auto">Exit</button></header>
+<div class="tabs"><button type="button" class="tb on" id="atu">Users</button><button type="button" class="tb" id="atm">Messages</button></div>
+<input id="aq" placeholder="Search name or number…">
+<div id="alist"></div></div>
+
+<div id="blocked" class="scr center"><div class="card"><div class="big">🚫</div><h1>Access blocked</h1><p class="sub">Please contact the admin.</p></div></div>
+
+<div id="toast"></div>
+<div id="chat" class="scr">
+<header><div style="font-size:28px">🫧</div><div><b id="htitle">Cute Chat</b><small id="me"></small></div><button class="x" id="rlb">📜</button><button class="x" id="bell">🔔</button><button class="x" id="out">Exit</button></header>
+<div id="tabs"><button type="button" class="tb on" id="tg">👥 Group</button><button type="button" class="tb" id="td">💌 Private<i id="dot"></i></button></div>
+<div id="tbar"><button type="button" id="tback">←</button><b id="tname"></b><button type="button" id="tblk">🚫 Block</button></div>
+<div id="rooms"></div>
+<div id="list"></div>
+<div id="rec"><span id="rtime"></span><button type="button" id="rcx">✕</button></div>
+<div id="rb"><span id="rt"></span><button type="button" id="rc">✕</button></div>
+<form id="f">
+<button type="button" id="att" class="ib" style="display:none">📎</button>
+<button type="button" id="mic" class="ib" style="display:none">🎤</button>
+<input type="file" id="file" hidden><input type="file" id="afile" accept="audio/*" capture hidden>
+<input id="t" maxlength="500" placeholder="Say something…" autocomplete="off"><button>➤</button>
+</form>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const ls={g:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+/* Only fill API_URL if you host this page OUTSIDE Apps Script (then the microphone works directly).
+   Use your web app link that ends with /exec */
+const API_URL='https://script.google.com/macros/s/AKfycbzaD1VdUDnvZ7h66TGekXRDspjLkUfTMdwTeGHYl_gTY8rrT0uiPZ6yOBVq4Dk9PmvlGQ/exec';
+const GS=window.google&&google.script&&google.script.run;
+const call=(fn,...a)=>GS?new Promise((ok,no)=>GS.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))
+  :fetch(API_URL,{method:'POST',body:JSON.stringify({fn:fn,args:a})}).then(r=>r.json());
+const toB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
+const b2blob=(b,mime)=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:mime})};
+let F={img:false,audio:false,files:false,dm:false},T=ls.g('t'),P=ls.g('p'),ME=ls.g('n'),timer,key='',MOB='',MODE='',RE=null,PICK=0,EMO=[],BLK=[];
+let RULES='',ADM='',AD={users:[],msgs:[]},ATAB='u',tapN=0,tapT,ONRULES=false;
+let ROOM='',ROOMS=[],RL={},SEENR={},NOTIF=ls.g('notif')!=='0',NM=null,AC=null,HB=0;
+let LASTG=[],LASTD=[],VIEW='group',PEER='',REC=null,MEDIA={},SEEN={};
+try{SEEN=JSON.parse(ls.g('seen')||'{}')}catch(e){}
+try{SEENR=JSON.parse(ls.g('seenr')||'{}')}catch(e){}
+const A=()=>({t:T,p:P});
+const SC=()=>VIEW==='dm'?PEER:'';
+const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
+
+function fail(r){
+  if(r.err==='pw')show('pw');
+  else if(r.err==='blocked'){clearInterval(timer);show('blocked')}
+  else if(r.err==='auth'){T='';ls.d('t');clearInterval(timer);show('login')}
+}
+function setFlags(r){
+  F={img:!!r.img,audio:!!r.audio,files:!!r.files,dm:!!r.dm};
+  const DOCS='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt';
+  $('#att').style.display=F.img||F.files?'':'none';
+  $('#file').accept=F.img&&F.files?'image/*,'+DOCS:F.img?'image/*':DOCS;
+  $('#mic').style.display=F.audio?'':'none';
+  $('#tabs').style.display=F.dm?'flex':'none';
+  if(!F.dm&&VIEW==='dm')setView('group');
+}
+async function boot(){
+  try{const i=await call('info');RULES=i.rules||'';setFlags(i);T?enter():(i.locked&&!P?show('pw'):show('login'))}
+  catch(e){T?enter():show('login')}
+}
+
+/* password gate */
+$('#pwb').onclick=async()=>{
+  const v=$('#pwi').value;$('#pwe').textContent='';
+  try{
+    if(await call('checkPw',v)){P=v;ls.s('p',v);T?enter():show('login')}
+    else $('#pwe').textContent='Wrong password';
+  }catch(e){$('#pwe').textContent='Network error, try again'}
+};
+
+/* mobile + PIN */
+function done(r){T=r.token;ME=r.name;ls.s('t',T);ls.s('n',ME);$('#p1').value=$('#p2').value='';enter()}
+function pinScreen(mode,name){
+  MODE=mode;$('#pe').textContent='';$('#p1').value='';$('#p2').value='';
+  $('#p2').style.display=mode==='set'?'':'none';
+  $('#pt').textContent=mode==='set'?'Create your PIN':'Enter your PIN';
+  $('#ps').textContent=mode==='set'?('You are '+name+'. Choose a 4-digit PIN. You need it every time you sign in, so remember it.'):'Enter your 4-digit PIN to continue.';
+  show('pin');$('#p1').focus();
+}
+let MT;
+$('#mob').oninput=()=>clearTimeout(MT); // typing again cancels the auto-clear
+const LOCKMSG='Too many wrong tries. Try again in 15 minutes.';
+$('#lb').onclick=async()=>{
+  $('#le').textContent='';MOB=$('#mob').value;$('#lb').disabled=true;
+  clearTimeout(MT);MT=setTimeout(()=>{$('#mob').value='';$('#mob').focus()},5000); // clear the box after 5 seconds
+  try{
+    const r=await call('login',P,MOB,'');
+    if(r.token)done(r);
+    else if(r.err==='wrong')$('#le').textContent='Wrong mobile number';
+    else if(r.err==='pin')pinScreen('enter');
+    else if(r.err==='setpin')pinScreen('set',r.name);
+    else if(r.err==='locked')$('#le').textContent=LOCKMSG;
+    else fail(r);
+  }catch(e){$('#le').textContent='Network error, try again'}
+  $('#lb').disabled=false;
+};
+$('#pb').onclick=async()=>{
+  const a=$('#p1').value,e=$('#pe');e.textContent='';
+  if(!/^\d{4}$/.test(a))return e.textContent='PIN must be 4 digits';
+  if(MODE==='set'&&a!==$('#p2').value)return e.textContent='PINs do not match';
+  $('#pb').disabled=true;
+  try{
+    const r=await call('login',P,MOB,a);
+    if(r.token)done(r);
+    else if(r.err==='badpin')e.textContent='Wrong PIN';
+    else if(r.err==='locked')e.textContent=LOCKMSG;
+    else if(r.err==='wrong'){show('login');$('#le').textContent='Wrong mobile number'}
+    else fail(r);
+  }catch(x){e.textContent='Network error, try again'}
+  $('#pb').disabled=false;
+};
+$('#pback').onclick=()=>show('login');
+$('#out').onclick=()=>{if(confirm('Exit this chat on this device?')){clearInterval(timer);T='';ME='';ls.d('t');ls.d('n');clearReply();show('login')}};
+
+/* views: group / private */
+const rh=s=>{let h=5381;for(const c of s)h=(h*33+c.charCodeAt(0))>>>0;return String(h)};
+function showRules(first){
+  ONRULES=first;const L=$('#rlist');L.innerHTML='';
+  RULES.split(/\n|\|/).map(s=>s.trim()).filter(Boolean).forEach(s=>L.appendChild(el('div','rule','✨ '+s)));
+  $('#rok').textContent=first?'I agree':'Close';show('rules');
+}
+$('#rok').onclick=()=>{if(ONRULES){ls.s('rules',rh(RULES));enter()}else show('chat')};
+$('#rlb').onclick=()=>showRules(false);
+function enter(){
+  if(RULES&&ls.g('rules')!==rh(RULES)){clearInterval(timer);showRules(true);return}
+  $('#rlb').style.display=RULES?'':'none';
+  show('chat');$('#me').textContent='You are '+ME;
+  NM=null;setView('group');poll(true);clearInterval(timer);timer=setInterval(()=>poll(false),4000);
+}
+function setView(v,peer){
+  VIEW=v;PEER=peer||'';clearReply();key='';
+  $('#tg').classList.toggle('on',v==='group');$('#td').classList.toggle('on',v==='dm');
+  $('#tbar').style.display=v==='dm'&&PEER?'flex':'none';
+  $('#tname').textContent=PEER;
+  $('#f').style.display=v==='dm'&&!PEER?'none':'flex';
+  draw('bottom');
+}
+$('#tg').onclick=()=>setView('group');
+$('#td').onclick=()=>setView('dm');
+$('#tback').onclick=()=>setView('dm');
+$('#tblk').onclick=async()=>{
+  const on=BLK.indexOf(PEER)<0;
+  if(on&&!confirm('Block '+PEER+'? You will not get private messages from them and their group messages will be hidden for you.'))return;
+  try{await call('blockUser',A(),PEER,on)}catch(e){}
+  poll(false);
+};
+function startDM(name){if(F.dm&&confirm('Send a private message to '+name+'?'))setView('dm',name)}
+
+/* helpers for rendering */
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+function dayLabel(t){
+  const d=new Date(t),n=new Date(),s=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const diff=Math.round((s(n)-s(d))/864e5);
+  return diff===0?'Today':diff===1?'Yesterday':d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});
+}
+const lk=(t,f)=>{const a=el('a','',t);a.onclick=f;return a};
+const preview=m=>m.x||(m.k==='audio'?'🎤 Voice message':m.k==='file'?'📄 '+m.fn:m.k==='image'?'📷 Photo':'');
+function jump(id){const e=$('#m'+id);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1200)}}
+function setReply(m){RE={id:m.id};$('#rt').textContent='↩ '+(m.me?'You':m.n)+': '+preview(m).slice(0,60);$('#rb').style.display='flex';$('#t').focus()}
+function clearReply(){RE=null;$('#rb').style.display='none'}
+$('#rc').onclick=clearReply;
+async function react(id,e){PICK=0;try{await call('react',A(),id,e,SC())}catch(x){}poll(false)}
+async function playAudio(btn,m){
+  btn.disabled=true;btn.textContent='Loading…';
+  try{
+    let u=MEDIA[m.f];
+    if(!u){const r=await call('getMedia',A(),m.id,SC());if(!r.b64)throw 0;u=MEDIA[m.f]=URL.createObjectURL(b2blob(r.b64,r.mime||'audio/webm'))}
+    const a=el('audio');a.controls=true;a.src=u;btn.replaceWith(a);a.play().catch(()=>{});
+  }catch(e){btn.disabled=false;btn.textContent='▶ Voice message';alert('Could not load audio')}
+}
+
+async function poll(force){
+  if(document.hidden&&!force&&(!NOTIF||++HB%4))return; // in the background, check only every ~16 s (for notifications)
+  try{
+    const r=await call('poll',A(),ROOM);
+    if(r.err)return fail(r);
+    ROOMS=r.rooms||[];
+    if(ROOM&&!ROOMS.some(x=>x.n===ROOM))ROOM='';
+    if(!ROOM)ROOM=r.room;else if(r.room!==ROOM)return; // answer for an older room choice
+    EMO=r.emo||[];BLK=r.blk||[];RL=r.rl||{};LASTG=r.msgs;LASTD=r.dms||[];setFlags(r);
+    const inc=LASTD.filter(m=>!m.me&&!m.d),mx=inc.reduce((x,m)=>Math.max(x,m.id),0);
+    if(NM===null)NM=mx;
+    else if(mx>NM){const m=inc.find(x=>x.id===mx);NM=mx;if(!(VIEW==='dm'&&PEER===m.peer&&!document.hidden))notify(m)}
+    draw(force?'bottom':0);
+  }catch(e){}
+}
+
+function unreadPeers(){const s=new Set();LASTD.forEach(m=>{if(!m.me&&!m.d&&m.id>(SEEN[m.peer]||0))s.add(m.peer)});return [...s]}
+
+function draw(force){
+  const conv=VIEW==='dm'&&!PEER;
+  const list=conv?[]:VIEW==='group'?LASTG.filter(m=>BLK.indexOf(m.n)<0):LASTD.filter(m=>m.peer===PEER);
+  if(VIEW==='dm'&&PEER){const ids=list.filter(m=>!m.me).map(m=>m.id);if(ids.length){SEEN[PEER]=Math.max(SEEN[PEER]||0,...ids);ls.s('seen',JSON.stringify(SEEN))}}
+  const un=unreadPeers();
+  $('#dot').style.display=un.length?'inline-block':'none';
+  $('#tblk').textContent=BLK.indexOf(PEER)>=0?'Unblock':'🚫 Block';
+  const rm=ROOMS.find(x=>x.n===ROOM),closed=VIEW==='group'&&!!rm&&!rm.o;
+  $('#f').style.display=conv||closed?'none':'flex';
+  $('#rooms').style.display=VIEW==='group'&&ROOMS.length>1?'flex':'none';
+  if(VIEW==='group'&&RL[ROOM]&&RL[ROOM]>(SEENR[ROOM]||0)){SEENR[ROOM]=RL[ROOM];ls.s('seenr',JSON.stringify(SEENR))}
+  const unr=ROOMS.filter(x=>x.n!==ROOM&&(RL[x.n]||0)>(SEENR[x.n]||0)).map(x=>x.n);
+  const k=JSON.stringify([VIEW,PEER,conv?LASTD:list,PICK,BLK,un,ROOM,ROOMS,unr,new Date().toDateString()]);
+  if(k===key&&!force)return;
+  if(!force&&[...document.querySelectorAll('#list audio')].some(a=>!a.paused&&!a.ended))return; // don't interrupt playing audio
+  key=k;
+  const RB=$('#rooms');RB.innerHTML='';
+  ROOMS.forEach(x=>{
+    const b=el('button','rc'+(x.n===ROOM?' on':''),'# '+x.n+(x.o?'':' 🔒'));b.type='button';
+    if(unr.indexOf(x.n)>=0)b.appendChild(el('span','rd','●'));
+    b.onclick=()=>{if(x.n===ROOM)return;ROOM=x.n;LASTG=[];key='';clearReply();draw('bottom');poll(true)};
+    RB.appendChild(b);
+  });
+  const L=$('#list'),prev=L.scrollTop,down=force==='bottom'||L.scrollHeight-prev-L.clientHeight<80;
+  L.innerHTML='';
+  if(conv){
+    const by={};LASTD.forEach(m=>{by[m.peer]=m});
+    const peers=Object.keys(by).sort((a,b)=>by[b].t-by[a].t);
+    if(!peers.length)L.appendChild(el('div','hint','No private chats yet.\nTap a name in the group chat to message someone privately.'));
+    peers.forEach(p=>{
+      const m=by[p],c=el('div','conv'+(un.indexOf(p)>=0?' un':''));
+      c.append(el('b','',p),el('span','',(m.me?'You: ':'')+(m.d?'Message deleted':preview(m))));
+      c.onclick=()=>setView('dm',p);L.appendChild(c);
+    });
+    return;
+  }
+  if(!list.length&&VIEW==='dm')L.appendChild(el('div','hint','Say hi 👋\nOnly you and '+PEER+' can see this chat.'));
+  if(closed)L.appendChild(el('div','hint','🔒 '+ROOM+' is closed right now'+(rm.h?'\nOpen '+rm.h:'')));
+  let lastDay='';
+  list.forEach(m=>{
+    const dl=dayLabel(m.t);
+    if(dl!==lastDay){lastDay=dl;L.appendChild(el('div','day',dl))}
+    const w=el('div','m'+(m.me?' me':''));w.id='m'+m.id;
+    if(!m.me&&VIEW==='group'){
+      const n=el('div','n'+(F.dm?' tap':''),m.n);n.style.color='hsl('+hue(m.n)+',55%,45%)';
+      if(F.dm)n.onclick=()=>startDM(m.n);
+      w.appendChild(n);
+    }
+    const b=el('div','b'+(m.d?' d':''));
+    if(m.d)b.textContent='🗑 Message deleted';
+    else{
+      if(m.rp){const q=el('div','q');q.append(el('b','',m.rp.n===ME?'You':m.rp.n),el('span','',m.rp.x));q.onclick=()=>jump(m.rp.id);b.appendChild(q)}
+      if(m.f&&m.k==='image'){const g=el('img');g.loading='lazy';g.src='https://drive.google.com/thumbnail?id='+m.f+'&sz=w800';g.onclick=()=>window.open('https://drive.google.com/uc?id='+m.f,'_blank');b.appendChild(g)}
+      else if(m.f&&m.k==='audio'){const p=el('button','play','▶ Voice message');p.type='button';p.onclick=()=>playAudio(p,m);b.appendChild(p)}
+      else if(m.f&&m.k==='file'){const d=el('div','doc','📄 '+(m.fn||'Document'));d.onclick=()=>window.open('https://drive.google.com/file/d/'+m.f+'/view','_blank');b.appendChild(d)}
+      if(m.x)b.appendChild(el('span','',m.x));
+    }
+    w.appendChild(b);
+    const ks=Object.keys(m.rx||{});
+    if(ks.length){const rr=el('div','rx');ks.forEach(e=>{const c=el('button','chip'+(m.rx[e].me?' on':''),e+' '+m.rx[e].c);c.type='button';c.onclick=()=>react(m.id,e);rr.appendChild(c)});w.appendChild(rr)}
+    if(PICK===m.id&&!m.d){const pk=el('div','pick');EMO.forEach(e=>{const c=el('button','',e);c.type='button';c.onclick=()=>react(m.id,e);pk.appendChild(c)});w.appendChild(pk)}
+    const mt=el('div','meta');
+    mt.append(new Date(m.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    if(!m.d){mt.appendChild(lk('Reply',()=>setReply(m)));mt.appendChild(lk('😊',()=>{PICK=PICK===m.id?0:m.id;draw()}))}
+    if(m.me&&!m.d)mt.appendChild(lk('Delete',async()=>{if(confirm('Delete this message?')){await call('del',A(),m.id,SC());poll(false)}}));
+    w.appendChild(mt);L.appendChild(w);
+  });
+  L.scrollTop=down?L.scrollHeight:prev;
+}
+
+/* sending */
+const ERR={off:'This feature is turned off',type:'This file type is not allowed',big:'File is too large (max 5 MB)',nodm:'You cannot message this user',closed:'This room is closed right now',noroom:'This room is not available'};
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const i=$('#t'),v=i.value.trim();if(!v)return;
+  const rid=RE?RE.id:0;i.value='';clearReply();
+  try{
+    const r=await call('send',A(),v,rid,SC(),ROOM);
+    if(r.err&&ERR[r.err]){alert(ERR[r.err]);i.value=v;poll(false);return}
+    if(r.err)return fail(r);
+    poll(true);
+  }catch(x){i.value=v}
+};
+async function sendB(kind,b64,mime,name){
+  const cap=kind==='audio'?'':$('#t').value,rid=RE?RE.id:0;
+  try{
+    const r=await call('sendFile',A(),kind,mime,b64,name,cap,rid,SC(),ROOM);
+    if(r.err&&ERR[r.err]){alert(ERR[r.err]);poll(false);return}
+    if(r.err)return fail(r);
+    if(!r.ok)return alert('Could not send');
+    if(kind!=='audio')$('#t').value='';
+    clearReply();poll(true);
+  }catch(x){alert('Could not send')}
+}
+$('#att').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const btn=$('#att');btn.textContent='⏳';btn.disabled=true;
+  try{
+    if(f.type.startsWith('image/')){
+      if(!F.img)alert(ERR.off);
+      else{
+        const bmp=await createImageBitmap(f),sc=Math.min(1,1000/Math.max(bmp.width,bmp.height));
+        const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);
+        cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+        await sendB('image',cv.toDataURL('image/jpeg',0.75).split(',')[1],'image/jpeg','photo.jpg');
+      }
+    }else if(!F.files)alert(ERR.off);
+    else if(f.size>5e6)alert(ERR.big);
+    else await sendB('file',await toB64(f),f.type||'application/octet-stream',f.name);
+  }catch(x){alert('Could not send file')}
+  btn.textContent='📎';btn.disabled=false;
+};
+
+/* voice recording (falls back to the phone's recorder if the browser blocks the microphone) */
+function micFallback(){toast('🎤 Microphone is blocked in this view. Opening your phone recorder instead…');setTimeout(()=>$('#afile').click(),700)}
+$('#mic').onclick=async()=>{
+  if(REC){REC.mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder)return micFallback();
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return micFallback()}
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];
+  REC={mr:mr,cancel:false,t0:Date.now()};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=async()=>{
+    st.getTracks().forEach(t=>t.stop());clearInterval(REC.iv);
+    const R=REC;REC=null;$('#rec').style.display='none';$('#mic').textContent='🎤';
+    if(R.cancel||!ch.length)return;
+    const type=(mr.mimeType||mt||'audio/webm').split(';')[0],blob=new Blob(ch,{type:type});
+    const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    sendB('audio',await toB64(blob),type,'voice.'+ext);
+  };
+  mr.start();$('#mic').textContent='⏹';$('#rec').style.display='flex';
+  REC.iv=setInterval(()=>{
+    const s=Math.floor((Date.now()-REC.t0)/1000);
+    $('#rtime').textContent='🔴 Recording '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'  (tap ⏹ to send)';
+    if(s>=60)mr.stop();
+  },500);
+};
+$('#rcx').onclick=()=>{if(REC){REC.cancel=true;REC.mr.stop()}};
+$('#afile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>5e6)return alert(ERR.big);
+  sendB('audio',await toB64(f),f.type||'audio/mp4',f.name||'voice.m4a');
+};
+
+/* admin page: open by tapping the title (or the 💬 on the login screen) 5 times */
+function tapAdmin(){
+  tapN++;clearTimeout(tapT);tapT=setTimeout(()=>tapN=0,2500);
+  if(tapN>=5){tapN=0;clearInterval(timer);$('#ap').value='';$('#ae').textContent='';show('adminlogin')}
+}
+$('#htitle').onclick=tapAdmin;$('#lbig').onclick=tapAdmin;
+const AERR={off:'Admin is off. Set ADMIN_PASSWORD in the Settings sheet (it cannot stay "change-me").',locked:'Too many wrong tries. Try again in 15 minutes.',bad:'Wrong admin password'};
+$('#ab').onclick=async()=>{
+  ADM=$('#ap').value;$('#ae').textContent='';
+  try{
+    const r=await call('adminData',ADM);
+    if(r.err){ADM='';$('#ae').textContent=AERR[r.err]||'Error';return}
+    AD=r;ATAB='u';$('#aq').value='';show('admin');adraw();
+  }catch(e){$('#ae').textContent='Network error, try again'}
+};
+$('#aback').onclick=()=>T?enter():show('login');
+$('#aout').onclick=()=>{ADM='';T?enter():show('login')};
+$('#atu').onclick=()=>{ATAB='u';adraw()};
+$('#atm').onclick=()=>{ATAB='m';adraw()};
+$('#aq').oninput=adraw;
+async function aload(){
+  try{const r=await call('adminData',ADM);if(r.err){ADM='';show('adminlogin');return}AD=r;adraw()}catch(e){}
+}
+async function aact(fn,...args){
+  try{const r=await call(fn,ADM,...args);if(r.err){ADM='';show('adminlogin');return}}catch(e){alert('Network error')}
+  aload();
+}
+const abtn=(r,t,cls,f)=>{const b=el('button','sm '+cls,t);b.type='button';b.onclick=f;r.appendChild(b)};
+function adraw(){
+  const L=$('#alist'),q=$('#aq').value.trim().toLowerCase();L.innerHTML='';
+  $('#atu').classList.toggle('on',ATAB==='u');$('#atm').classList.toggle('on',ATAB==='m');
+  if(ATAB==='u'){
+    $('#acount').textContent=AD.users.length+' users';
+    AD.users.filter(u=>!q||String(u.n).toLowerCase().includes(q)||u.m.includes(q)).forEach(u=>{
+      const r=el('div','row'),bl=u.s==='blocked',h=el('div');
+      h.append(el('b','',u.n),el('span','tag'+(bl?' red':''),u.s));r.appendChild(h);
+      r.appendChild(el('div','info','📱 '+u.m+' · joined '+(u.c?new Date(u.c).toLocaleDateString():'?')+' · PIN '+(u.pin?'set':'not set')+' · DMs '+(u.dm?'on':'off')));
+      abtn(r,bl?'Unblock':'Block',bl?'':'red',()=>{if(confirm((bl?'Unblock ':'Block ')+u.n+'?'))aact('adminUser',u.m,bl?'unblock':'block')});
+      abtn(r,u.dm?'Turn DMs off':'Turn DMs on','',()=>aact('adminUser',u.m,u.dm?'dmoff':'dmon'));
+      if(u.pin)abtn(r,'Reset PIN','',()=>{if(confirm('Reset PIN for '+u.n+'? The next person to enter this number can set a new PIN.'))aact('adminUser',u.m,'resetpin')});
+      L.appendChild(r);
+    });
+  }else{
+    $('#acount').textContent='Last '+AD.msgs.length+' group messages';
+    AD.msgs.filter(m=>!q||String(m.n).toLowerCase().includes(q)||String(m.x).toLowerCase().includes(q)).forEach(m=>{
+      const r=el('div','row'+(m.s==='visible'?'':' dim'));
+      r.appendChild(el('b','',m.n));
+      r.appendChild(el('div','info',new Date(m.t).toLocaleString()+(m.rm?' · #'+m.rm:'')+(m.s==='visible'?'':' · '+m.s)));
+      r.appendChild(el('div','atext',m.x));
+      if(m.s==='visible')abtn(r,'Delete','red',()=>{if(confirm('Delete this message?'))aact('adminMsg',m.id,'delete')});
+      else if(m.s==='deleted')abtn(r,'Restore','',()=>aact('adminMsg',m.id,'restore'));
+      L.appendChild(r);
+    });
+  }
+}
+
+/* notifications for new private messages (while the app is open, even in the background) */
+function toast(txt,fn){const t=$('#toast');t.textContent=txt;t.style.display='block';t.onclick=()=>{t.style.display='none';if(fn)fn()};clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000)}
+document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}});
+function beep(){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.15)}catch(e){}}
+function notify(m){
+  if(!NOTIF)return;
+  beep();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+  toast('💌 '+m.peer+': '+preview(m).slice(0,60),()=>setView('dm',m.peer));
+  try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('New private message',{body:'From '+m.peer})}catch(e){}
+}
+const bellUI=()=>{$('#bell').textContent=NOTIF?'🔔':'🔕'};
+$('#bell').onclick=()=>{
+  NOTIF=!NOTIF;ls.s('notif',NOTIF?'1':'0');bellUI();
+  if(NOTIF){beep();try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T)poll(false)});
+bellUI();
+
+boot();
+</script>
+</body>
+</html>
